@@ -45,7 +45,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { PLACE_STATS } from "@/lib/place-stats";
 
 import heroBlackFriday from "@/assets/hero-black-friday-dai-smile.avif";
-import heroDai from "@/assets/elegância_em_mármore_no_showroom (1).webp";
+import heroDai from "../../elegância_em_mármore_no_showroom (2) (1).webp";
 import toolHammer from "@/assets/tool-hammer.webp";
 import toolTape from "@/assets/tool-tape.webp";
 import toolTiles from "@/assets/tool-tiles.webp";
@@ -405,17 +405,21 @@ function WhatsAppButton({
   className = "",
   children,
   ariaLabel,
+  ctaOrigin,
+  tone = "whatsapp",
 }: {
   className?: string;
   children: React.ReactNode;
   ariaLabel?: string;
+  ctaOrigin?: string;
+  tone?: "whatsapp" | "brand";
 }) {
   return (
     <button
       type="button"
-      onClick={() => openLeadCapture({ ctaOrigin: ariaLabel || "whatsapp_button" })}
+      onClick={() => openLeadCapture({ ctaOrigin: ctaOrigin || ariaLabel || "whatsapp_button" })}
       aria-label={ariaLabel}
-      className={`inline-flex items-center justify-center gap-2 rounded-md bg-brand-whatsapp px-6 py-3 font-semibold text-white shadow-lg transition-all duration-300 ease-out hover:brightness-95 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 font-semibold ${tone === "brand" ? "bg-brand-orange text-[#002c25]" : "bg-brand-whatsapp text-white"} shadow-lg transition-all duration-300 ease-out hover:brightness-95 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${className}`}
     >
       <WhatsAppIcon className="h-5 w-5" />
       {children}
@@ -609,8 +613,8 @@ function Header() {
 function Hero() {
   const stats = usePlaceStats();
   return (
-    <section id="top" className="relative overflow-hidden gradient-hero texture-dots-white">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 py-10 md:grid-cols-[1.2fr_1fr] md:gap-12 md:px-8 md:py-20 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+    <section id="top" className={`relative overflow-hidden gradient-hero texture-dots-white ${BLACK_FRIDAY_ACTIVE ? "" : "before:opacity-50"}`}>
+      <div className={`mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-5 py-10 md:grid-cols-[1.2fr_1fr] md:gap-12 md:px-8 md:py-20 ${BLACK_FRIDAY_ACTIVE ? "lg:grid-cols-[1.25fr_1fr] lg:gap-16" : "lg:grid-cols-[1.1fr_1fr] lg:gap-12"}`}>
         <Reveal className="text-center text-white md:text-left">
           <div className="mb-6 flex items-center justify-center gap-2 md:justify-start md:mb-7">
             <div className="flex -space-x-1.5">
@@ -661,24 +665,26 @@ function Hero() {
             ].map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex items-center gap-3 rounded-md bg-white px-3 py-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md md:px-4 md:py-2.5"
+                className={`flex items-center gap-3 bg-white px-3 py-2 md:px-4 md:py-2.5 ${BLACK_FRIDAY_ACTIVE ? "rounded-md shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" : "rounded-xl shadow-[0_3px_12px_rgba(0,0,0,0.10)]"}`}
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-whatsapp text-white md:h-9 md:w-9">
-                  <Icon className="h-3.5 w-3.5 md:h-4.5 md:w-4.5" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-whatsapp text-white md:h-10 md:w-10">
+                  <Icon className="h-4 w-4 md:h-5 md:w-5" />
                 </div>
-                <span className="text-[13px] font-semibold text-foreground md:text-sm">{label}</span>
+                <span className="text-[13px] font-bold text-foreground md:text-sm">{label}</span>
               </div>
             ))}
           </div>
           <WhatsAppButton
-            ariaLabel="Fale conosco no WhatsApp"
-            className="mx-auto mt-8 w-full max-w-xs whitespace-nowrap py-4 text-sm md:mx-0 md:max-w-md md:text-base"
+            ariaLabel={BLACK_FRIDAY_ACTIVE ? "Consultar no WhatsApp" : "Consulte os preços no WhatsApp"}
+            ctaOrigin="Fale conosco no WhatsApp"
+            tone={BLACK_FRIDAY_ACTIVE ? "whatsapp" : "brand"}
+            className="mx-auto mt-8 w-full max-w-xs py-4 text-center text-sm leading-snug md:mx-0 md:max-w-md md:text-base [&>svg]:shrink-0"
           >
-            {BLACK_FRIDAY_ACTIVE ? "Consultar no WhatsApp" : "Fale Conosco no WhatsApp"}
+            {BLACK_FRIDAY_ACTIVE ? "Consultar no WhatsApp" : "Consulte os preços no WhatsApp"}
           </WhatsAppButton>
         </Reveal>
         <Reveal delay={150} className="relative flex items-center justify-center self-center">
-          <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[340px] md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 2xl:translate-x-6">
+          <div className={`relative mx-auto w-full max-w-[300px] sm:max-w-[340px] md:max-w-md ${BLACK_FRIDAY_ACTIVE ? "lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 2xl:translate-x-6" : "lg:max-w-none"}`}>
             {/* Soft radial glow to anchor the image */}
             <div
               aria-hidden
@@ -687,15 +693,15 @@ function Hero() {
                 background:
                   BLACK_FRIDAY_ACTIVE
                     ? "radial-gradient(closest-side, rgba(249,115,22,0.18), transparent 72%)"
-                    : "radial-gradient(closest-side, rgba(255,255,255,0.10), transparent 70%)",
+                    : "radial-gradient(closest-side, color-mix(in oklab, var(--brand-orange) 18%, transparent), transparent 78%)",
               }}
             />
             <div className={BLACK_FRIDAY_ACTIVE ? "black-friday-hero-photo" : "overflow-hidden rounded-3xl shadow-xl ring-1 ring-white/10"}>
               <img
                 src={heroImage}
                 alt="Imagem promocional ilustrativa da Dai sorrindo e segurando uma placa de porcelanato"
-                width={BLACK_FRIDAY_ACTIVE ? 1254 : 1254}
-                height={BLACK_FRIDAY_ACTIVE ? 1254 : 1254}
+                width={1254}
+                height={1254}
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"
