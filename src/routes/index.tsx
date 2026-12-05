@@ -640,7 +640,7 @@ function Hero() {
           </div>
           <h1 className="font-display text-[2rem] font-bold leading-[1.1] [text-wrap:balance] md:text-[2.75rem] lg:text-[3.25rem]">
             Somos conhecidos por ter os pisos{" "}
-            <span className={BLACK_FRIDAY_ACTIVE ? "font-extrabold text-[#fb923c]" : "font-extrabold"}>
+            <span className="font-extrabold text-[#fb923c]">
               mais baratos
             </span>{" "}
             da região!
