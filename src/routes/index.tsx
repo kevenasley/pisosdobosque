@@ -45,8 +45,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { PLACE_STATS } from "@/lib/place-stats";
 
 import heroBlackFriday from "@/assets/hero-black-friday-dai-smile.avif";
-import heroVendedor from "@/assets/hero-vendedor.webp";
-import heroVendedorMobile from "@/assets/hero-vendedor-mobile.webp";
 import toolHammer from "@/assets/tool-hammer.webp";
 import toolTape from "@/assets/tool-tape.webp";
 import toolTiles from "@/assets/tool-tiles.webp";
@@ -131,9 +129,7 @@ export const Route = createFileRoute("/")({
       {
         rel: "preload",
         as: "image",
-        href: heroVendedor,
-        imageSrcSet: `${heroVendedorMobile} 600w, ${heroVendedor} 900w`,
-        imageSizes: "(max-width: 767px) 240px, (max-width: 1023px) 320px, (max-width: 1279px) 448px, (max-width: 1535px) 512px, 640px",
+        href: heroBlackFriday,
         fetchPriority: "high",
       },
     ],
@@ -144,7 +140,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
           name: "Pisos do Bosque",
-          image: heroVendedor,
+          image: heroBlackFriday,
           url: "https://pisosdobosque.com/",
           telephone: "+5551984905782",
           priceRange: "$$",
@@ -680,9 +676,7 @@ function Hero() {
           </WhatsAppButton>
         </Reveal>
         <Reveal delay={150} className="relative flex items-center justify-center self-center">
-          <div className={BLACK_FRIDAY_ACTIVE
-              ? "relative mx-auto w-full max-w-[300px] sm:max-w-[340px] md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 2xl:translate-x-6"
-              : "relative mx-auto w-full max-w-[240px] sm:max-w-xs md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 2xl:translate-x-6"}>
+          <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[340px] md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 2xl:translate-x-6">
             {/* Soft radial glow to anchor the image */}
             <div
               aria-hidden
@@ -691,25 +685,19 @@ function Hero() {
                 background:
                   BLACK_FRIDAY_ACTIVE
                     ? "radial-gradient(closest-side, rgba(249,115,22,0.18), transparent 72%)"
-                    : "radial-gradient(closest-side, rgba(255,255,255,0.35), transparent 70%)",
+                    : "radial-gradient(closest-side, rgba(255,255,255,0.10), transparent 70%)",
               }}
             />
-            <div className={BLACK_FRIDAY_ACTIVE ? "black-friday-hero-photo" : undefined}>
+            <div className={BLACK_FRIDAY_ACTIVE ? "black-friday-hero-photo" : "overflow-hidden rounded-3xl shadow-xl ring-1 ring-white/10"}>
               <img
-                src={BLACK_FRIDAY_ACTIVE ? heroBlackFriday : heroVendedor}
-                srcSet={BLACK_FRIDAY_ACTIVE ? undefined : `${heroVendedorMobile} 600w, ${heroVendedor} 900w`}
-                sizes={BLACK_FRIDAY_ACTIVE
-                  ? "(max-width: 639px) 300px, (max-width: 767px) 340px, (max-width: 1023px) 448px, (max-width: 1279px) 512px, (max-width: 1535px) 576px, 640px"
-                  : "(max-width: 767px) 240px, (max-width: 1023px) 320px, (max-width: 1279px) 448px, (max-width: 1535px) 512px, 640px"}
-                alt={BLACK_FRIDAY_ACTIVE
-                  ? "Imagem promocional ilustrativa da Dai sorrindo e segurando uma placa de porcelanato"
-                  : "Vendedor da Pisos do Bosque segurando placa de porcelanato"}
-                width={BLACK_FRIDAY_ACTIVE ? 1254 : 480}
-                height={BLACK_FRIDAY_ACTIVE ? 1254 : 480}
+                src={heroBlackFriday}
+                alt="Imagem promocional ilustrativa da Dai sorrindo e segurando uma placa de porcelanato"
+                width={1254}
+                height={1254}
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"
-                className={BLACK_FRIDAY_ACTIVE ? "block h-auto w-full" : "w-full drop-shadow-2xl"}
+                className="block h-auto w-full"
               />
             </div>
           </div>
