@@ -104,6 +104,26 @@ function maskPhone(value: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+function hasTestToken(value: string | null): boolean {
+  if (!value) return false;
+  const normalized = value.toLowerCase().replace(/[_\-.]/g, " ");
+  return /(?:^|[^\p{L}\p{N}])(test|teste|testing|homologacao|staging|sandbox)(?=$|[^\p{L}\p{N}])/u.test(normalized);
+}
+
+function isTruthyTestFlag(value: string | null): boolean {
+  if (!value) return false;
+  return ["1", "true", "yes", "sim"].includes(value.trim().toLowerCase());
+}
+
+function isCurrentPageTestMode(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URL(window.location.href).searchParams;
+  const flags = ["test_mode", "is_test", "test", "teste"];
+  const utmParams = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+  return flags.some((key) => isTruthyTestFlag(params.get(key))) ||
+    utmParams.some((key) => hasTestToken(params.get(key)));
+}
+
 function buildWhatsAppUrl(message?: string) {
   const text = encodeURIComponent(message || WHATSAPP_DEFAULT_MESSAGE);
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
@@ -188,6 +208,7 @@ export function LeadCapture() {
     setErrors({});
     setSendError(null);
     setSubmitting(true);
+    const isTest = isCurrentPageTestMode();
 
     // 1. Gerar lead_id único para esta submissão lógica
     const leadId = (() => {
@@ -237,13 +258,15 @@ export function LeadCapture() {
           extra: { 
             hashed_phone,
             lead_id: leadId,
-            transaction_id: leadId
+            transaction_id: leadId,
+            is_test: isTest ? "true" : "false",
           },
         });
 
         // Envio para o backend
         const result = await submitLeadClient({
           lead_id: leadId,
+          is_test: isTest,
           name: parsed.data.name,
           phone: parsed.data.phone,
           reason: parsed.data.reason || "",
@@ -285,6 +308,7 @@ export function LeadCapture() {
   async function goDirect() {
     if (submitting) return;
     setSubmitting(true);
+    const isTest = isCurrentPageTestMode();
     
     // Abrir WhatsApp imediatamente para não prejudicar UX (percepção de velocidade)
     // Usamos window.open antes da navegação local para garantir abertura da aba.
@@ -316,6 +340,7 @@ export function LeadCapture() {
         extra: {
           lead_id: leadId,
           transaction_id: leadId,
+          is_test: isTest ? "true" : "false",
         }
       });
 
@@ -324,6 +349,7 @@ export function LeadCapture() {
       void submitLeadClient(
         {
           lead_id: leadId,
+          is_test: isTest,
           tipo_lead: "Lead direto WhatsApp",
           evento: "lead_direct",
           status: "Clique no WhatsApp — não identificado",

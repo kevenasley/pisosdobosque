@@ -27,6 +27,7 @@ export type LeadPayload = {
   valor_conversao?: string;
   evento?: string;
   status?: string;
+  is_test?: boolean;
 };
 
 export type LeadResult = { success: boolean; reason?: string };
@@ -35,6 +36,7 @@ function buildBody(data: LeadPayload) {
   const attr = data.attribution ?? {};
   return {
     ...attr,
+    is_test: data.is_test === true ? "true" : "false",
     lead_id: data.lead_id ?? "",
     tipo_lead: data.tipo_lead ?? "",
     valor_conversao: data.valor_conversao ?? "",
