@@ -153,6 +153,15 @@
   background-image: var(--gradient-hero);
 }
 
+/* Permanent home hero: keep seasonal overrides and other sections intact. */
+#top.gradient-hero {
+  background-color: #003d32;
+  background-image:
+    radial-gradient(ellipse at 96% 5%, rgba(255, 100, 0, 0.12), transparent 34%),
+    radial-gradient(ellipse at 12% 94%, rgba(0, 107, 89, 0.28), transparent 52%),
+    linear-gradient(135deg, #003d32 0%, #002c25 60%, #00382e 100%);
+}
+
 @utility gradient-green {
   background-image: var(--gradient-green);
 }
