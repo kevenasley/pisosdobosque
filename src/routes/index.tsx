@@ -45,6 +45,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { PLACE_STATS } from "@/lib/place-stats";
 
 import heroBlackFriday from "@/assets/hero-black-friday-dai-smile.avif";
+import heroDai from "@/assets/elegância_em_mármore_no_showroom (1).webp";
 import toolHammer from "@/assets/tool-hammer.webp";
 import toolTape from "@/assets/tool-tape.webp";
 import toolTiles from "@/assets/tool-tiles.webp";
@@ -66,6 +67,7 @@ import showroom8 from "@/assets/showroom-8.webp";
 
 // Campanha sazonal: altere para false para restaurar a apresentação original.
 const BLACK_FRIDAY_ACTIVE = false;
+const heroImage = BLACK_FRIDAY_ACTIVE ? heroBlackFriday : heroDai;
 const logoAsset = { url: "/logo-pisos-do-bosque.webp" };
 const solLouca = "/products/sol-louca.webp";
 const solPorta = "/products/sol-porta.webp";
@@ -129,7 +131,7 @@ export const Route = createFileRoute("/")({
       {
         rel: "preload",
         as: "image",
-        href: heroBlackFriday,
+        href: heroImage,
         fetchPriority: "high",
       },
     ],
@@ -140,7 +142,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
           name: "Pisos do Bosque",
-          image: heroBlackFriday,
+          image: heroImage,
           url: "https://pisosdobosque.com/",
           telephone: "+5551984905782",
           priceRange: "$$",
@@ -690,10 +692,10 @@ function Hero() {
             />
             <div className={BLACK_FRIDAY_ACTIVE ? "black-friday-hero-photo" : "overflow-hidden rounded-3xl shadow-xl ring-1 ring-white/10"}>
               <img
-                src={heroBlackFriday}
+                src={heroImage}
                 alt="Imagem promocional ilustrativa da Dai sorrindo e segurando uma placa de porcelanato"
-                width={1254}
-                height={1254}
+                width={BLACK_FRIDAY_ACTIVE ? 1254 : 1254}
+                height={BLACK_FRIDAY_ACTIVE ? 1254 : 1254}
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"
