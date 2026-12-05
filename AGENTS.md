@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Test private lead helpers by extracting their TypeScript declarations in isolated tests; this keeps production exports and UI dependencies unchanged.
+- Keep lead test detection in a browser-safe module synchronized on route changes; use only tab/session state, clear it on fresh normal traffic or a new unmarked entry, and never derive it from long-lived attribution.

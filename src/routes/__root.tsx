@@ -4,14 +4,16 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { captureAttribution } from "../lib/attribution";
+import { syncLeadTestMode } from "../lib/lead-test-mode";
 import { initClientGeo } from "../lib/geo-client";
 import { LeadCapture, openLeadCapture } from "../components/lead/LeadCapture";
 import { ConsentBanner } from "../components/ConsentBanner";
@@ -153,9 +155,24 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const href = useRouterState({ select: (state) => state.location.href });
+  const firstEntry = useRef(true);
 
   useEffect(() => {
+    // A new document without campaign evidence starts clean; reloads keep the tab marker.
+    const navigation = performance.getEntriesByType("navigation")[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    syncLeadTestMode(
+      href,
+      firstEntry.current && navigation?.type !== "reload" && navigation?.type !== "back_forward",
+    );
+    firstEntry.current = false;
+    // Refresh attribution on a new campaign URL so real traffic replaces previous test IDs/UTMs.
     captureAttribution();
+  }, [href]);
+
+  useEffect(() => {
     // Geo do usuário (ipapi.co) — 1x por sessão, cacheada em sessionStorage.
     void initClientGeo();
   }, []);

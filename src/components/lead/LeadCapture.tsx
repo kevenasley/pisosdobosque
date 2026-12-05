@@ -22,6 +22,7 @@ import {
 } from "@/lib/config";
 import { RECAPTCHA_SITE_KEY } from "@/config/api";
 import { submitLeadClient } from "@/lib/lead-client";
+import { isCurrentPageTestMode } from "@/lib/lead-test-mode";
 
 type GeoResult = { ip: string; city: string; region: string; country: string };
 
@@ -102,26 +103,6 @@ function maskPhone(value: string) {
     return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
   }
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-}
-
-function hasTestToken(value: string | null): boolean {
-  if (!value) return false;
-  const normalized = value.toLowerCase().replace(/[_\-.]/g, " ");
-  return /(?:^|[^\p{L}\p{N}])(test|teste|testing|homologacao|staging|sandbox)(?=$|[^\p{L}\p{N}])/u.test(normalized);
-}
-
-function isTruthyTestFlag(value: string | null): boolean {
-  if (!value) return false;
-  return ["1", "true", "yes", "sim"].includes(value.trim().toLowerCase());
-}
-
-function isCurrentPageTestMode(): boolean {
-  if (typeof window === "undefined") return false;
-  const params = new URL(window.location.href).searchParams;
-  const flags = ["test_mode", "is_test", "test", "teste"];
-  const utmParams = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
-  return flags.some((key) => isTruthyTestFlag(params.get(key))) ||
-    utmParams.some((key) => hasTestToken(params.get(key)));
 }
 
 function buildWhatsAppUrl(message?: string) {

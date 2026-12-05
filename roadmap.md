@@ -1,0 +1,2 @@
+- [x] Audit and implement tab-scoped test lead detection across navigation and new real traffic.
+- [x] Verify unit tests and both lead flows without live sends; report lint/build evidence and external limitations.

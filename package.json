@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development && node scripts/static-output.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "node --test tests/lead-test-mode.test.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {
