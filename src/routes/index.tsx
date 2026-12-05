@@ -419,7 +419,7 @@ function WhatsAppButton({
       type="button"
       onClick={() => openLeadCapture({ ctaOrigin: ctaOrigin || ariaLabel || "whatsapp_button" })}
       aria-label={ariaLabel}
-      className={`inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 font-semibold ${tone === "brand" ? "bg-brand-orange text-[#002c25]" : "bg-brand-whatsapp text-white"} shadow-lg transition-all duration-300 ease-out hover:brightness-95 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 font-semibold ${tone === "brand" ? "bg-brand-orange text-white" : "bg-brand-whatsapp text-white"} shadow-lg transition-all duration-300 ease-out hover:brightness-95 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${className}`}
     >
       <WhatsAppIcon className="h-5 w-5" />
       {children}
