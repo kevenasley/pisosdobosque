@@ -157,7 +157,8 @@
 #top.gradient-hero {
   background-color: #003d32;
   background-image:
-    radial-gradient(ellipse at 96% 5%, rgba(255, 100, 0, 0.12), transparent 34%),
+    radial-gradient(ellipse at 80% 43%, color-mix(in oklab, var(--brand-orange) 12%, transparent), transparent 39%),
+    radial-gradient(ellipse at 96% 5%, color-mix(in oklab, var(--brand-orange) 8%, transparent), transparent 34%),
     radial-gradient(ellipse at 12% 94%, rgba(0, 107, 89, 0.28), transparent 52%),
     linear-gradient(135deg, #003d32 0%, #002c25 60%, #00382e 100%);
 }
