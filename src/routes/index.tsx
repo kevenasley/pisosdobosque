@@ -45,7 +45,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { PLACE_STATS } from "@/lib/place-stats";
 
 import heroBlackFriday from "@/assets/hero-black-friday-dai-smile.avif";
-import heroDai from "../../elegância_em_mármore_no_showroom (2) (1).webp";
+import heroDai from "../../Retrato-no-showroom-com-azulejo-elegante_1-min.webp";
 import toolHammer from "@/assets/tool-hammer.webp";
 import toolTape from "@/assets/tool-tape.webp";
 import toolTiles from "@/assets/tool-tiles.webp";
