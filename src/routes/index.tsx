@@ -67,7 +67,7 @@ import showroom7 from "@/assets/showroom-7.webp";
 import showroom8 from "@/assets/showroom-8.webp";
 
 // Campanha sazonal: altere para false para restaurar a apresentação original.
-const BLACK_FRIDAY_ACTIVE = true;
+const BLACK_FRIDAY_ACTIVE = false;
 const logoAsset = { url: "/logo-pisos-do-bosque.webp" };
 const solLouca = "/products/sol-louca.webp";
 const solPorta = "/products/sol-porta.webp";
