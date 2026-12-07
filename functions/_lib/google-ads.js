@@ -53,7 +53,11 @@ export function historyStart(today) {
 
 export function validateParams(params) {
   const allowed = new Set(["preset", "from", "to", "_ts"]);
+  const tracking = new Set(["gclid", "gbraid", "wbraid", "fbclid", "msclkid"]);
   for (const key of params.keys()) {
+    // Ignore common attribution parameters added by browsers, messaging apps and link previews.
+    // They do not affect the report query and must not break the dashboard.
+    if (/^utm_[a-z0-9_]+$/i.test(key) || tracking.has(key.toLowerCase())) continue;
     if (!allowed.has(key) || params.getAll(key).length !== 1) {
       throw new AdsError("INVALID_PARAMETER", "Parâmetro de consulta não permitido.", 400);
     }
