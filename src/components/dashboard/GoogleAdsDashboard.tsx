@@ -38,6 +38,12 @@ import { exportGoogleReportPdf } from "@/lib/dashboard/export-google-report";
 const CACHE_KEY = "pisos-google-ads-dashboard-v1";
 const CACHE_TTL = 5 * 60 * 1000;
 const metricKeys = Object.keys(googleMetricLabels) as GoogleMetricKey[];
+const googleSummaryAccentClasses: Partial<Record<GoogleMetricKey, string>> = {
+  spend: "border-t-4 border-t-[#4285F4]",
+  all_conversions: "border-t-4 border-t-[#EA4335]",
+  cost_per_all_conversions: "border-t-4 border-t-[#FBBC05]",
+  interactions: "border-t-4 border-t-[#34A853]",
+};
 const errorMessages: Record<string, string> = {
   CONFIG_MISSING: "A conexão Google Ads ainda não foi configurada no Cloudflare Pages.",
   CONFIG_INVALID: "Confira o JSON da service account e os IDs configurados no Cloudflare Pages.",
@@ -405,7 +411,7 @@ export function GoogleAdsDashboard() {
             {googleSummaryMetricKeys.map((key) => (
               <article
                 key={key}
-                className="min-w-0 rounded-xl border border-border bg-card p-5 shadow-sm"
+                className={`min-w-0 rounded-xl border border-border bg-card p-5 shadow-sm ${googleSummaryAccentClasses[key] ?? ""}`}
               >
                 <h2 className="min-h-8 text-xs font-medium leading-snug text-muted-foreground">
                   {googleMetricLabels[key]}
