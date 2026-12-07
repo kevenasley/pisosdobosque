@@ -35,6 +35,10 @@ const errorMessages: Record<string, string> = {
   CONFIG_MISSING: "A conexão Google Ads ainda não foi configurada no Cloudflare Pages.",
   CONFIG_INVALID: "Confira o JSON da service account e os IDs configurados no Cloudflare Pages.",
   GOOGLE_AUTH_ERROR: "O Google recusou a autenticação. Confira a service account e sua chave.",
+  GOOGLE_AUTH_NETWORK_ERROR:
+    "Não foi possível conectar ao serviço de autenticação do Google (oauth2.googleapis.com).",
+  GOOGLE_API_NETWORK_ERROR:
+    "A autenticação funcionou, mas não foi possível conectar à API do Google Ads (googleads.googleapis.com).",
   GOOGLE_PERMISSION_ERROR:
     "Confira a permissão somente leitura da service account, o acesso Explorer ou superior do projeto Google Cloud e o MCC, se utilizado.",
   GOOGLE_QUOTA_ERROR:
