@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export function PlatformSelector({ active, onChange }: { active: "meta" | "google"; onChange: (p: "meta" | "google") => void }) {
   return (
@@ -22,24 +23,22 @@ export function PlatformSelector({ active, onChange }: { active: "meta" | "googl
           />
           <span>Meta Ads</span>
         </button>
-        {/* Google Ads tab hidden for now */}
-        {false && (
-          <button
+          <Button
+            variant="ghost"
             onClick={() => onChange("google")}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 py-3 px-2 rounded-md text-sm font-bold transition-all whitespace-nowrap",
-              active === "google" ? "bg-brand-green-teal text-white" : "text-slate-600 hover:bg-slate-50"
+              "h-auto flex-1 flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-xs font-bold transition-all whitespace-nowrap sm:py-3 sm:text-sm",
+              active === "google" ? "bg-brand-green-teal text-primary-foreground hover:bg-brand-green-teal" : "text-muted-foreground hover:bg-muted"
             )}
           >
             <img 
               src="/google-ads.svg" 
               alt="" 
               aria-hidden="true"
-              className="w-[18px] h-[18px] md:w-[20px] md:h-[20px] object-contain flex-shrink-0"
+              className={cn("w-[18px] h-[18px] md:w-[20px] md:h-[20px] object-contain flex-shrink-0", active === "google" && "brightness-0 invert")}
             />
             <span>Google Ads</span>
-          </button>
-        )}
+          </Button>
       </div>
     </div>
   );

@@ -1,2 +1,6 @@
 - [x] Audit and implement tab-scoped test lead detection across navigation and new real traffic.
 - [x] Verify unit tests and both lead flows without live sends; report lint/build evidence and external limitations.
+- [x] Implement read-only Google Ads Pages Function with service-account JWT, account-local dates and complete aggregation.
+- [x] Enable isolated Google Ads dashboard, filters, chart and PDF actions without changing Meta behavior.
+- [x] Run regression/security tests and browser checks; document Cloudflare credentials and Google access setup without publishing.
+- [ ] Validate the real Google Ads API after the user configures Cloudflare secrets, grants service-account/Explorer access and approves deployment.

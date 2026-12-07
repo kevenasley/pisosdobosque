@@ -9,11 +9,13 @@ export function DashboardHeader({
   onRefresh,
   onExport,
   exportDisabled = false,
+  actionsVisible = true,
 }: {
   loading: boolean;
   onRefresh: () => void;
   onExport: () => void;
   exportDisabled?: boolean;
+  actionsVisible?: boolean;
 }) {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
@@ -53,7 +55,7 @@ export function DashboardHeader({
           />
         </a>
 
-        <div className="flex items-center gap-2">
+        {actionsVisible && <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -77,7 +79,7 @@ export function DashboardHeader({
             <RefreshCw className={cn("h-4 w-4 md:mr-2", loading && "animate-spin")} aria-hidden="true" />
             <span className="sr-only md:not-sr-only">Atualizar</span>
           </Button>
-        </div>
+        </div>}
       </div>
     </header>
   );

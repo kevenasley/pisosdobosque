@@ -10,7 +10,7 @@ import { CampaignFilters } from "./components/CampaignFilters";
 import { KPICard } from "./components/KPICard";
 import { AdJourney } from "./components/AdJourney";
 import { SecondaryMetrics } from "./components/SecondaryMetrics";
-import { GoogleAdsEmpty } from "./components/GoogleAdsEmpty";
+import { GoogleAdsDashboard } from "./GoogleAdsDashboard";
 import { exportMarketingReportPdf } from "@/lib/dashboard/export-report";
 
 const DASHBOARD_CACHE_KEY = "pisos-meta-dashboard-cache-v1";
@@ -255,15 +255,6 @@ export function MarketingDashboard() {
     }
   };
 
-  if (loading && !data) return (
-    <div className="min-h-screen bg-brand-cream flex items-center justify-center">
-      <div className="text-center space-y-4">
-        <div className="animate-spin h-8 w-8 border-4 border-brand-green border-t-transparent rounded-full mx-auto" />
-        <p className="text-slate-600 font-medium">Carregando dados da Meta...</p>
-      </div>
-    </div>
-  );
-
   return (
     <div className="min-h-screen bg-brand-cream pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-12">
       <DashboardHeader
@@ -271,13 +262,21 @@ export function MarketingDashboard() {
         onRefresh={fetchData}
         onExport={handleExportPdf}
         exportDisabled={!filtered}
+        actionsVisible={platform === "meta"}
       />
 
       <PlatformSelector active={platform} onChange={setPlatform} />
 
       <main className="mx-auto max-w-7xl space-y-5 px-3 pt-4 sm:px-4 md:space-y-8 md:pt-6">
         {platform === "google" ? (
-          <GoogleAdsEmpty />
+          <GoogleAdsDashboard />
+        ) : loading && !data ? (
+          <div className="flex min-h-80 items-center justify-center">
+            <div className="text-center space-y-4">
+              <div className="animate-spin h-8 w-8 border-4 border-brand-green border-t-transparent rounded-full mx-auto" />
+              <p className="text-slate-600 font-medium">Carregando dados da Meta...</p>
+            </div>
+          </div>
         ) : (
           <>
             <section className="overflow-hidden rounded-2xl border border-brand-green/10 bg-white shadow-sm">

@@ -15,6 +15,7 @@ export const Route = createFileRoute("/obrigado")({
           "Recebemos seu contato. Em breve nosso time responderá no WhatsApp.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Obrigado — Pisos do Bosque" },
       {
         property: "og:description",

@@ -26,3 +26,6 @@ export const RECAPTCHA_SITE_KEY =
 /** Chave do Maps JS restrita por referrer (opcional; sem ela usamos iframe). */
 export const GOOGLE_MAPS_BROWSER_KEY =
   import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY || "";
+
+/** Google Ads read-only dashboard, served by Cloudflare Pages Functions. */
+export const GOOGLE_ADS_DASHBOARD_URL = "/api/google-ads/dashboard";
