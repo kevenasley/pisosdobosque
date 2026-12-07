@@ -212,7 +212,7 @@ export async function getAccessToken(raw, fetcher = fetch, now = new Date()) {
     new TextEncoder().encode(unsigned),
   );
   const assertion = `${unsigned}.${base64url(new Uint8Array(signature))}`;
-  const response = await timedFetch(fetcher, tokenUri, {
+  const response = await timedFetch(fetcher, tokenUri, "auth", {
     method: "POST",
     redirect: "error",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -234,13 +234,19 @@ export async function getAccessToken(raw, fetcher = fetch, now = new Date()) {
   return token.access_token;
 }
 
-async function timedFetch(fetcher, url, options) {
+async function timedFetch(fetcher, url, stage, options) {
   try {
     return await fetcher(url, { ...options, signal: AbortSignal.timeout(25000) });
   } catch {
+    if (stage === "auth") {
+      throw new AdsError(
+        "GOOGLE_AUTH_NETWORK_ERROR",
+        "Não foi possível conectar ao serviço de autenticação do Google (oauth2.googleapis.com).",
+      );
+    }
     throw new AdsError(
-      "GOOGLE_NETWORK_ERROR",
-      "Não foi possível consultar o Google Ads agora. Tente atualizar novamente.",
+      "GOOGLE_API_NETWORK_ERROR",
+      "A autenticação foi concluída, mas não foi possível conectar à API do Google Ads (googleads.googleapis.com).",
     );
   }
 }
@@ -264,6 +270,7 @@ export async function searchStream({ customerId, loginCustomerId, token, query, 
   const response = await timedFetch(
     fetcher,
     `https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:searchStream`,
+    "ads",
     {
       method: "POST",
       redirect: "error",

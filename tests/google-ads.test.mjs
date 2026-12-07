@@ -222,6 +222,22 @@ test("Service account signs RS256 JWT verifiable by public key, adwords scope, c
   assert.ok(verified);
   assert.ok(token === "test-only");
 });
+test("Network failures identify the Google authentication or Ads API stage", async () => {
+  const { account } = await fixture();
+  await assert.rejects(
+    () => getAccessToken(JSON.stringify(account), async () => { throw new Error("network"); }),
+    { code: "GOOGLE_AUTH_NETWORK_ERROR" },
+  );
+  await assert.rejects(
+    () => searchStream({
+      customerId: "3619258295",
+      token: "test-only",
+      query: "SELECT customer.id FROM customer LIMIT 1",
+      fetcher: async () => { throw new Error("network"); },
+    }),
+    { code: "GOOGLE_API_NETWORK_ERROR" },
+  );
+});
 test("Unsafe token_uri, invalid JSON/PEM and missing secret fail safely without network", async () => {
   let calls = 0;
   const fetcher = async () => {
