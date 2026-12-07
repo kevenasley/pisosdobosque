@@ -3,4 +3,7 @@
 - [x] Implement read-only Google Ads Pages Function with service-account JWT, account-local dates and complete aggregation.
 - [x] Enable isolated Google Ads dashboard, filters, chart and PDF actions without changing Meta behavior.
 - [x] Run regression/security tests and browser checks; document Cloudflare credentials and Google access setup without publishing.
+- [x] End every Google Ads report period on the account-local previous day, including custom ranges and first-day-of-month handling.
+- [x] Add all-conversions and interactions aggregation; simplify the dashboard to four KPIs, a dual-axis daily chart and collapsed technical data.
+- [x] Update PDF, response validation and automated coverage; run tests, build and focused browser checks.
 - [ ] Validate the real Google Ads API after the user configures Cloudflare secrets, grants service-account/Explorer access and approves deployment.

@@ -97,29 +97,38 @@ export function validateParams(params) {
 
 export function resolvePeriod(params, now, timeZone) {
   const preset = validateParams(params);
-  const today = parseDate(dateInZone(now, timeZone));
-  if (!today)
+  const accountToday = parseDate(dateInZone(now, timeZone));
+  if (!accountToday)
     throw new AdsError("ACCOUNT_METADATA_ERROR", "Não foi possível determinar a data da conta.");
-  const earliest = historyStart(today);
-  let from = today;
-  let to = today;
-  if (preset === "yesterday") from = to = shift(today, -1);
+  // Conversion data for the account's current day is still consolidating.
+  const latestCompleteDay = shift(accountToday, -1);
+  const earliest = historyStart(latestCompleteDay);
+  let from = latestCompleteDay;
+  let to = latestCompleteDay;
+  if (preset === "today" || preset === "yesterday") from = to = latestCompleteDay;
   else if (preset.startsWith("last_") && preset.endsWith("_days"))
-    from = shift(today, -(Number(preset.split("_")[1]) - 1));
-  else if (preset === "this_month")
-    from = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-  else if (preset === "last_month") {
-    from = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1));
-    to = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 0));
+    from = shift(latestCompleteDay, -(Number(preset.split("_")[1]) - 1));
+  else if (preset === "this_month") {
+    from = new Date(Date.UTC(accountToday.getUTCFullYear(), accountToday.getUTCMonth(), 1));
+    if (from > latestCompleteDay) {
+      throw new AdsError(
+        "NO_COMPLETE_DAYS_THIS_MONTH",
+        "Ainda não há um dia completo neste mês no fuso da conta. Selecione Ontem, Mês passado ou outro período.",
+        400,
+      );
+    }
+  } else if (preset === "last_month") {
+    from = new Date(Date.UTC(accountToday.getUTCFullYear(), accountToday.getUTCMonth() - 1, 1));
+    to = new Date(Date.UTC(accountToday.getUTCFullYear(), accountToday.getUTCMonth(), 0));
   } else if (preset === "maximum") from = earliest;
   else if (preset === "custom") {
     from = parseDate(params.get("from"));
     to = parseDate(params.get("to"));
   }
-  if (!from || !to || from > to || to > today || from < earliest) {
+  if (!from || !to || from > to || to > latestCompleteDay || from < earliest) {
     throw new AdsError(
       "INVALID_DATE_RANGE",
-      "Use datas não futuras dentro do histórico diário disponível (até 37 meses).",
+      "Use datas até ontem, no fuso da conta, dentro do histórico diário disponível (até 37 meses).",
       400,
     );
   }
@@ -139,7 +148,7 @@ export function resolvePeriod(params, now, timeZone) {
       days,
       time_zone: timeZone,
       available_from: iso(earliest),
-      available_to: iso(today),
+      available_to: iso(latestCompleteDay),
       retention_months: RETENTION_MONTHS,
     },
     previous_period: previous,
@@ -323,14 +332,24 @@ export async function searchStream({ customerId, loginCustomerId, token, query, 
 }
 
 export function campaignQuery(period) {
-  return `SELECT campaign.id, campaign.name, campaign.status, segments.date, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.ctr, metrics.average_cpc, metrics.conversions, metrics.cost_per_conversion, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '${period.from}' AND '${period.to}' ORDER BY segments.date, campaign.id`;
+  return `SELECT campaign.id, campaign.name, campaign.status, segments.date, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.ctr, metrics.average_cpc, metrics.conversions, metrics.all_conversions, metrics.cost_per_conversion, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '${period.from}' AND '${period.to}' ORDER BY segments.date, campaign.id`;
 }
-const additive = ["cost_micros", "impressions", "clicks", "conversions", "conversion_value"];
+const additive = [
+  "cost_micros",
+  "impressions",
+  "clicks",
+  "interactions",
+  "conversions",
+  "all_conversions",
+  "conversion_value",
+];
 const empty = () => ({
   cost_micros: 0,
   impressions: 0,
   clicks: 0,
+  interactions: 0,
   conversions: 0,
+  all_conversions: 0,
   conversion_value: 0,
 });
 function numeric(value) {
@@ -351,6 +370,7 @@ function finalize(item) {
     ctr: item.impressions > 0 ? (item.clicks / item.impressions) * 100 : null,
     average_cpc: item.clicks > 0 ? spend / item.clicks : null,
     cost_per_conversion: item.conversions > 0 ? spend / item.conversions : null,
+    cost_per_all_conversions: item.all_conversions > 0 ? spend / item.all_conversions : null,
     roas: spend > 0 && item.conversion_value > 0 ? item.conversion_value / spend : null,
   };
 }
@@ -387,6 +407,8 @@ export function aggregateRows(rows, period) {
       impressions: numeric(m.impressions),
       clicks: numeric(m.clicks),
       conversions: numeric(m.conversions),
+      all_conversions: numeric(m.allConversions),
+      interactions: numeric(m.interactions),
       conversion_value: numeric(m.conversionsValue),
     };
     if (!campaigns.has(id))
@@ -421,6 +443,9 @@ export function compareTotals(current, previous) {
   return Object.fromEntries(
     [
       "spend",
+      "all_conversions",
+      "cost_per_all_conversions",
+      "interactions",
       "conversions",
       "cost_per_conversion",
       "impressions",

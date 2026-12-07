@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format, subMonths } from "date-fns";
+import { format, subDays, subMonths } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
-import { CalendarDays, FileDown, RefreshCw, AlertCircle } from "lucide-react";
+import { AlertCircle, CalendarDays, ChevronDown, FileDown, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,13 +16,20 @@ import {
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import { GOOGLE_ADS_DASHBOARD_URL } from "@/config/api";
 import {
   formatGoogleDate,
   formatGoogleMetric,
   googlePeriods,
   googleMetricLabels,
+  googleSummaryMetricKeys,
   isGoogleDashboardData,
 } from "@/lib/dashboard/google-ads-data";
 import type { GoogleDashboardData, GoogleMetricKey } from "@/lib/dashboard/google-ads-data";
@@ -44,7 +51,9 @@ const errorMessages: Record<string, string> = {
   GOOGLE_QUOTA_ERROR:
     "O limite de consultas do Google Ads foi atingido. Aguarde antes de atualizar.",
   INVALID_DATE_RANGE:
-    "Escolha datas não futuras dentro do histórico diário disponível (até 37 meses).",
+    "Escolha datas até ontem, no fuso da conta, dentro do histórico diário disponível (até 37 meses).",
+  NO_COMPLETE_DAYS_THIS_MONTH:
+    "Ainda não há um dia completo neste mês no fuso da conta. Selecione Ontem, Mês passado ou outro período.",
   RESULT_TOO_LARGE: "Selecione um período menor para consultar este relatório.",
   API_UNAVAILABLE:
     "A consulta Google Ads não está disponível neste ambiente. Configure e publique a função no Cloudflare Pages para validar os dados reais.",
@@ -90,7 +99,7 @@ export function GoogleAdsDashboard() {
   const [draftRange, setDraftRange] = useState<DateRange | undefined>();
   const [appliedRange, setAppliedRange] = useState<{ from: string; to: string } | null>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [chartMetric, setChartMetric] = useState<GoogleMetricKey>("spend");
+  const [technicalOpen, setTechnicalOpen] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const forceRefresh = useRef(false);
   const params = new URLSearchParams({ preset: period });
@@ -156,12 +165,12 @@ export function GoogleAdsDashboard() {
   const currency = data?.currency_code || "BRL";
   const formatMetric = (key: GoogleMetricKey, value: number | null) =>
     formatGoogleMetric(key, value, currency);
-  const today = data?.period.available_to
+  const latestCompleteDay = data?.period.available_to
     ? new Date(`${data.period.available_to}T12:00:00`)
-    : new Date();
+    : subDays(new Date(), 1);
   const earliest = data?.period.available_from
     ? new Date(`${data.period.available_from}T12:00:00`)
-    : subMonths(today, 37);
+    : subMonths(latestCompleteDay, 37);
   const update = () => {
     forceRefresh.current = true;
     void query.refetch();
@@ -227,8 +236,8 @@ export function GoogleAdsDashboard() {
           {data && !query.isFetching ? new Date(data.generated_at).toLocaleString("pt-BR") : ""}
         </p>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Conversões atribuídas e registradas pelo Google Ads; não equivalem necessariamente a leads
-          reais ou contatos confirmados. Dados recentes podem ser revisados pela plataforma.
+          Dados até o último dia completo no fuso da conta. Conversões atribuídas e registradas pelo
+          Google Ads; não equivalem necessariamente a leads reais ou contatos confirmados.
         </p>
       </section>
 
@@ -298,8 +307,8 @@ export function GoogleAdsDashboard() {
                 onSelect={setDraftRange}
                 numberOfMonths={1}
                 locale={ptBR}
-                disabled={[{ before: earliest }, { after: today }]}
-                defaultMonth={draftRange?.from || today}
+                disabled={[{ before: earliest }, { after: latestCompleteDay }]}
+                defaultMonth={draftRange?.from || latestCompleteDay}
               />
               <div className="flex justify-end gap-2 border-t p-3">
                 <Button
@@ -390,77 +399,55 @@ export function GoogleAdsDashboard() {
       {metrics && !showNoData && (
         <>
           <section
-            aria-label="Indicadores Google Ads"
-            className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+            aria-label="Resumo Google Ads"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
           >
-            {metricKeys
-              .filter((key) => key !== "roas" || metrics.roas !== null)
-              .map((key, index) => (
-                <div
-                  key={key}
-                  className={`min-w-0 rounded-lg border p-4 ${index < 3 ? "border-brand-green-teal/20 bg-brand-green-teal/5" : "border-border bg-card"}`}
-                >
-                  <h2 className="text-xs font-medium text-muted-foreground">
-                    {googleMetricLabels[key]}
-                  </h2>
-                  <p className="mt-2 break-words text-xl font-bold tabular-nums text-foreground sm:text-2xl">
-                    {formatMetric(key, metrics[key])}
-                  </p>
-                  {comparison?.[key]?.change_percent != null && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {comparison[key].change_percent > 0 ? "+" : ""}
-                      {comparison[key].change_percent.toLocaleString("pt-BR", {
-                        maximumFractionDigits: 1,
-                      })}
-                      % vs. período anterior
-                    </p>
-                  )}
-                </div>
-              ))}
+            {googleSummaryMetricKeys.map((key) => (
+              <article
+                key={key}
+                className="min-w-0 rounded-xl border border-border bg-card p-5 shadow-sm"
+              >
+                <h2 className="min-h-8 text-xs font-medium leading-snug text-muted-foreground">
+                  {googleMetricLabels[key]}
+                </h2>
+                <p className="mt-3 break-words text-2xl font-bold tabular-nums tracking-tight text-foreground sm:text-3xl">
+                  {formatMetric(key, metrics[key])}
+                </p>
+              </article>
+            ))}
           </section>
-          <p className="text-xs text-muted-foreground">
-            {comparison && data?.previous_period
-              ? `Comparação: ${formatGoogleDate(data.previous_period.from)} – ${formatGoogleDate(data.previous_period.to)}, mesma duração. O dia atual pode estar incompleto.`
-              : "Comparação indisponível para este recorte ou fora do histórico diário disponível."}
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Interações incluem cliques, visualizações ou outras interações conforme o formato do
+            anúncio; não representam pessoas únicas ou alcance.
           </p>
+
           <section
             aria-label="Desempenho diário Google Ads"
-            className="border-y border-border py-5"
+            className="rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5"
           >
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-4">
               <h2 className="text-lg font-semibold text-brand-green-teal">Desempenho diário</h2>
-              <Select
-                value={chartMetric}
-                onValueChange={(value) => {
-                  if (metricKeys.includes(value as GoogleMetricKey))
-                    setChartMetric(value as GoogleMetricKey);
-                }}
-              >
-                <SelectTrigger aria-label="Métrica do gráfico Google Ads" className="w-52">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {metricKeys.map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {googleMetricLabels[key]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Investimento e todas as conversões, cada um em seu próprio eixo.
+              </p>
             </div>
             <ChartContainer
-              className="h-72 w-full aspect-auto"
+              className="h-72 w-full aspect-auto sm:h-80"
               config={{
-                [chartMetric]: {
-                  label: googleMetricLabels[chartMetric],
-                  color: "var(--brand-green-teal)",
+                spend: {
+                  label: `Investimento (${currency})`,
+                  color: "var(--chart-1)",
+                },
+                all_conversions: {
+                  label: googleMetricLabels.all_conversions,
+                  color: "var(--chart-2)",
                 },
               }}
             >
               <LineChart
                 data={daily}
                 accessibilityLayer
-                margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+                margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
               >
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis
@@ -471,7 +458,24 @@ export function GoogleAdsDashboard() {
                   axisLine={false}
                 />
                 <YAxis
-                  width={60}
+                  yAxisId="currency"
+                  orientation="left"
+                  width={68}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(value: number) =>
+                    new Intl.NumberFormat("pt-BR", {
+                      style: "currency",
+                      currency,
+                      notation: "compact",
+                      maximumFractionDigits: 1,
+                    }).format(value)
+                  }
+                />
+                <YAxis
+                  yAxisId="conversions"
+                  orientation="right"
+                  width={48}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(value: number) =>
@@ -482,72 +486,156 @@ export function GoogleAdsDashboard() {
                   content={
                     <ChartTooltipContent
                       labelFormatter={(value) => formatGoogleDate(String(value))}
-                      formatter={(value) => (
-                        <span className="font-medium tabular-nums">
-                          {formatMetric(chartMetric, Number(value))}
-                        </span>
-                      )}
+                      formatter={(value, name) => {
+                        const key = String(name) as GoogleMetricKey;
+                        return (
+                          <div className="flex min-w-56 flex-1 items-center justify-between gap-4">
+                            <span className="text-muted-foreground">{googleMetricLabels[key]}</span>
+                            <span className="font-medium tabular-nums text-foreground">
+                              {formatMetric(key, Number(value))}
+                            </span>
+                          </div>
+                        );
+                      }}
                     />
                   }
                 />
+                <ChartLegend content={<ChartLegendContent />} />
                 <Line
-                  type="linear"
-                  dataKey={chartMetric}
-                  stroke={`var(--color-${chartMetric})`}
-                  strokeWidth={2}
-                  dot={daily.length === 1}
+                  yAxisId="currency"
+                  type="monotone"
+                  dataKey="spend"
+                  name="spend"
+                  stroke="var(--color-spend)"
+                  strokeWidth={2.5}
+                  dot={false}
                   activeDot={{ r: 4 }}
                   isAnimationActive={false}
-                  connectNulls={false}
+                />
+                <Line
+                  yAxisId="conversions"
+                  type="monotone"
+                  dataKey="all_conversions"
+                  name="all_conversions"
+                  stroke="var(--color-all_conversions)"
+                  strokeWidth={2.5}
+                  dot={false}
+                  activeDot={{ r: 4 }}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ChartContainer>
           </section>
-          <section aria-label="Campanhas Google Ads">
-            <h2 className="mb-4 text-lg font-semibold text-brand-green-teal">Campanhas</h2>
-            <div className="max-w-full overflow-x-auto rounded-lg border border-border">
-              <table className="w-full min-w-[940px] text-sm">
-                <thead className="bg-muted">
-                  <tr>
-                    <th className="p-3 text-left font-medium">Campanha</th>
+
+          <section className="border-t border-border pt-5">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full justify-between sm:w-auto"
+              aria-expanded={technicalOpen}
+              aria-controls="google-ads-technical-data"
+              onClick={() => setTechnicalOpen((open) => !open)}
+            >
+              {technicalOpen ? "Recolher dados técnicos" : "Expandir para dados técnicos"}
+              <ChevronDown
+                className={`size-4 transition-transform ${technicalOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </Button>
+            {technicalOpen && (
+              <div id="google-ads-technical-data" className="mt-6 space-y-7">
+                <section aria-label="Indicadores técnicos e comparações Google Ads">
+                  <div className="mb-4">
+                    <h2 className="text-lg font-semibold text-brand-green-teal">
+                      Indicadores e comparações
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {comparison && data?.previous_period
+                        ? `Comparação com ${formatGoogleDate(data.previous_period.from)} – ${formatGoogleDate(data.previous_period.to)}, período anterior de mesma duração.`
+                        : "Comparação indisponível para este recorte ou fora do histórico diário disponível."}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
                     {metricKeys
                       .filter((key) => key !== "roas" || metrics.roas !== null)
                       .map((key) => (
-                        <th
-                          key={key}
-                          className="whitespace-nowrap p-3 text-right text-xs font-medium"
-                        >
-                          {googleMetricLabels[key]}
-                        </th>
+                        <article key={key} className="min-w-0 rounded-lg border bg-card p-4">
+                          <h3 className="min-h-8 text-xs font-medium leading-snug text-muted-foreground">
+                            {googleMetricLabels[key]}
+                          </h3>
+                          <p className="mt-2 break-words text-xl font-bold tabular-nums text-foreground">
+                            {formatMetric(key, metrics[key])}
+                          </p>
+                          {comparison?.[key]?.change_percent != null && (
+                            <p className="mt-2 text-xs text-muted-foreground">
+                              {comparison[key].change_percent > 0 ? "+" : ""}
+                              {comparison[key].change_percent.toLocaleString("pt-BR", {
+                                maximumFractionDigits: 1,
+                              })}
+                              % vs. período anterior
+                            </p>
+                          )}
+                        </article>
                       ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {campaigns.map((item) => (
-                    <tr key={item.campaign_id} className="border-t border-border">
-                      <td className="max-w-64 p-3">
-                        <p className="break-words font-medium">{item.campaign_name}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {(
-                            { ENABLED: "Ativa", PAUSED: "Pausada", REMOVED: "Removida" } as Record<
-                              string,
-                              string
-                            >
-                          )[item.status] || "Status não informado"}
-                        </p>
-                      </td>
-                      {metricKeys
-                        .filter((key) => key !== "roas" || metrics.roas !== null)
-                        .map((key) => (
-                          <td key={key} className="whitespace-nowrap p-3 text-right tabular-nums">
-                            {formatMetric(key, item[key])}
-                          </td>
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    Impressões não representam pessoas únicas. O custo por conversão é calculado
+                    sobre o investimento total e o total da respectiva métrica de conversão.
+                  </p>
+                </section>
+
+                <section aria-label="Campanhas Google Ads">
+                  <h2 className="mb-4 text-lg font-semibold text-brand-green-teal">Campanhas</h2>
+                  <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+                    <table className="w-full min-w-[1420px] text-sm">
+                      <thead className="bg-muted">
+                        <tr>
+                          <th className="p-3 text-left font-medium">Campanha</th>
+                          {metricKeys
+                            .filter((key) => key !== "roas" || metrics.roas !== null)
+                            .map((key) => (
+                              <th
+                                key={key}
+                                className="whitespace-nowrap p-3 text-right text-xs font-medium"
+                              >
+                                {googleMetricLabels[key]}
+                              </th>
+                            ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {campaigns.map((item) => (
+                          <tr key={item.campaign_id} className="border-t border-border">
+                            <td className="max-w-64 p-3">
+                              <p className="break-words font-medium">{item.campaign_name}</p>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {(
+                                  {
+                                    ENABLED: "Ativa",
+                                    PAUSED: "Pausada",
+                                    REMOVED: "Removida",
+                                  } as Record<string, string>
+                                )[item.status] || "Status não informado"}
+                              </p>
+                            </td>
+                            {metricKeys
+                              .filter((key) => key !== "roas" || metrics.roas !== null)
+                              .map((key) => (
+                                <td
+                                  key={key}
+                                  className="whitespace-nowrap p-3 text-right tabular-nums"
+                                >
+                                  {formatMetric(key, item[key])}
+                                </td>
+                              ))}
+                          </tr>
                         ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            )}
           </section>
         </>
       )}

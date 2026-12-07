@@ -1,5 +1,8 @@
 export type GoogleMetrics = {
   spend: number;
+  all_conversions: number;
+  cost_per_all_conversions: number | null;
+  interactions: number;
   conversions: number;
   cost_per_conversion: number | null;
   impressions: number;
@@ -49,7 +52,6 @@ export type GoogleDashboardData = {
   campaigns: GoogleCampaign[];
 };
 export const googlePeriods: Record<string, string> = {
-  today: "Hoje",
   yesterday: "Ontem",
   last_7_days: "Últimos 7 dias",
   last_14_days: "Últimos 14 dias",
@@ -61,8 +63,11 @@ export const googlePeriods: Record<string, string> = {
 };
 export const googleMetricLabels: Record<GoogleMetricKey, string> = {
   spend: "Investimento",
-  conversions: "Conversões",
-  cost_per_conversion: "Custo por conversão",
+  all_conversions: "Todas as conversões",
+  cost_per_all_conversions: "Custo por conversão (todas as conversões)",
+  interactions: "Interações",
+  conversions: "Conversões padrão",
+  cost_per_conversion: "Custo por conversão padrão",
   impressions: "Impressões",
   clicks: "Cliques",
   ctr: "CTR",
@@ -70,10 +75,22 @@ export const googleMetricLabels: Record<GoogleMetricKey, string> = {
   conversion_value: "Valor de conversão",
   roas: "ROAS",
 };
+export const googleSummaryMetricKeys: GoogleMetricKey[] = [
+  "spend",
+  "all_conversions",
+  "cost_per_all_conversions",
+  "interactions",
+];
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
-const nullableKeys = new Set(["cost_per_conversion", "ctr", "average_cpc", "roas"]);
+const nullableKeys = new Set([
+  "cost_per_conversion",
+  "cost_per_all_conversions",
+  "ctr",
+  "average_cpc",
+  "roas",
+]);
 const metricKeys = Object.keys(googleMetricLabels);
 function validMetrics(value: unknown) {
   return (
@@ -164,7 +181,15 @@ export function formatGoogleMetric(
   currency: string,
 ): string {
   if (value === null) return "—";
-  if (["spend", "cost_per_conversion", "average_cpc", "conversion_value"].includes(key))
+  if (
+    [
+      "spend",
+      "cost_per_conversion",
+      "cost_per_all_conversions",
+      "average_cpc",
+      "conversion_value",
+    ].includes(key)
+  )
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(value);
   const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value);
   return key === "ctr" ? `${number}%` : key === "roas" ? `${number}×` : number;

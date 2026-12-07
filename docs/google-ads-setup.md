@@ -26,6 +26,7 @@ Não configure developer token: ele foi descontinuado e não é enviado por esta
 10. Valide `GET /api/google-ads/dashboard?preset=last_7_days`. Confirme `success`, conta, moeda, fuso, datas, totais e campanhas, comparando com o Google Ads no mesmo intervalo. Valide também período personalizado e atualização/exportação da aba Google. A configuração real não pode ser confirmada sem essas credenciais e o deploy aprovado.
 
 Documentação oficial:
+
 - https://developers.google.com/google-ads/api/docs/oauth/service-accounts
 - https://developers.google.com/google-ads/api/docs/api-policy/developer-token
 - https://developers.google.com/google-ads/api/docs/api-policy/access-levels
@@ -34,9 +35,9 @@ Documentação oficial:
 
 ## Contrato e limites
 
-`GET /api/google-ads/dashboard?preset=...` aceita `today`, `yesterday`, `last_7_days`, `last_14_days`, `last_30_days`, `this_month`, `last_month`, `maximum`, `custom`. Para custom: `from=YYYY-MM-DD&to=YYYY-MM-DD`. Datas são interpretadas no fuso da conta, nunca futuras. Histórico diário: janela móvel conservadora de até 37 meses. Comparação anterior tem duração igual; é omitida para máximo ou quando excede a retenção.
+`GET /api/google-ads/dashboard?preset=...` aceita `today`, `yesterday`, `last_7_days`, `last_14_days`, `last_30_days`, `this_month`, `last_month`, `maximum`, `custom`. Para custom: `from=YYYY-MM-DD&to=YYYY-MM-DD`. Datas são interpretadas no fuso da conta e todos os relatórios terminam em ontem nesse fuso; `today` é apenas um alias legado de `yesterday` e não consulta o dia atual. No primeiro dia do mês, `this_month` informa que ainda não há dia completo. Histórico diário: janela móvel conservadora de até 37 meses. Comparação anterior tem duração igual; é omitida para máximo ou quando excede a retenção.
 
-Resposta: `success`, `generated_at`, `customer_id`, `currency_code`, `period`, `previous_period`, `totals`, `comparison`, `daily`, `campaigns`. Campanhas incluem série diária e comparação quando houver base anterior. CTR é percentual (0–100); ROAS é multiplicador. Custo e CPC em moeda da conta; valores indefinidos são `null`, não zero fictício. Conversões podem ser fracionárias. Custos micros são somados antes de converter; proporções são recalculadas sobre totais, não somadas. Todos os batches de SearchStream são consumidos. Duplicatas, respostas grandes (32 MiB / 100 mil linhas) ou falhas retornam erro em vez de um relatório parcial. Cada consulta externa tem timeout de 25s, sem retries automáticos.
+Resposta: `success`, `generated_at`, `customer_id`, `currency_code`, `period`, `previous_period`, `totals`, `comparison`, `daily`, `campaigns`. Campanhas incluem série diária e comparação quando houver base anterior. O resumo usa investimento, `all_conversions`, custo por todas as conversões e `interactions`; conversões padrão, impressões, cliques, CTR, CPC, valor e ROAS permanecem nos dados técnicos. Interações não representam pessoas únicas. CTR é percentual (0–100); ROAS é multiplicador. Custo e CPC em moeda da conta; valores indefinidos são `null`, não zero fictício. Conversões podem ser fracionárias. Custos micros são somados antes de converter; proporções são recalculadas sobre totais, não somadas. Todos os batches de SearchStream são consumidos. Duplicatas, respostas grandes (32 MiB / 100 mil linhas) ou falhas retornam erro em vez de um relatório parcial. Cada consulta externa tem timeout de 25s, sem retries automáticos.
 
 Cache Google separado: React Query e sessionStorage, validade de cinco minutos. Atualizar ignora o cache. Em falha após consulta válida, os dados anteriores ficam identificados e com o horário original. Novos períodos não mostram números do período anterior. PDF usa impressão do navegador, independente do relatório Meta.
 
