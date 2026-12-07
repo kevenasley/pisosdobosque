@@ -218,7 +218,7 @@ export async function getAccessToken(raw, fetcher = fetch, now = new Date()) {
   const assertion = `${unsigned}.${base64url(new Uint8Array(signature))}`;
   const response = await timedFetch(fetcher, tokenUri, "auth", {
     method: "POST",
-    redirect: "error",
+    redirect: "follow",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -277,7 +277,7 @@ export async function searchStream({ customerId, loginCustomerId, token, query, 
     "ads",
     {
       method: "POST",
-      redirect: "error",
+      redirect: "follow",
       headers,
       body: JSON.stringify({ query }),
     },

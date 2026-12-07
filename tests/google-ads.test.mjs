@@ -183,6 +183,7 @@ test("SearchStream includes every batch, v26, no developer header, optional MCC"
     assert.equal("developer-token" in options.headers, false);
     assert.equal(options.headers["login-customer-id"], "1234567890");
     assert.equal(options.method, "POST");
+    assert.equal(options.redirect, "follow");
     assert.match(JSON.parse(options.body).query, /FROM campaign/);
     return json([{ results: rows.slice(0, 1) }, { results: rows.slice(1) }]);
   };
@@ -202,6 +203,7 @@ test("Service account signs RS256 JWT verifiable by public key, adwords scope, c
     JSON.stringify(account),
     async (url, options) => {
       assert.equal(url, account.token_uri);
+      assert.equal(options.redirect, "follow");
       const form = new URLSearchParams(options.body);
       assert.equal(form.get("grant_type"), "urn:ietf:params:oauth:grant-type:jwt-bearer");
       const assertion = form.get("assertion");
