@@ -123,13 +123,17 @@ test("Custom validates future dates, retention, order and comparison boundaries"
   assert.deepEqual(valid.previous_period, { from: "2026-11-29", to: "2026-11-30", days: 2 });
   assert.equal(resolvePeriod(custom("2023-11-07", "2023-11-08"), now, "UTC").previous_period, null);
 });
-test("Rejects arbitrary customer, GAQL, unknown parameters and duplicated parameters", () => {
+test("Ignores common attribution parameters while rejecting arbitrary query parameters", () => {
+  assert.equal(validateParams(new URLSearchParams(
+    "preset=today&utm_source=chatgpt.com&utm_medium=referral&gclid=test",
+  )), "today");
   for (const input of [
     "customer_id=1234567890",
     "query=SELECT",
     "preset=bad",
     "preset=today&preset=yesterday",
     "preset=today&from=2026-12-01",
+    "preset=today&unexpected=value",
   ])
     assert.throws(() => validateParams(new URLSearchParams(input)));
 });
